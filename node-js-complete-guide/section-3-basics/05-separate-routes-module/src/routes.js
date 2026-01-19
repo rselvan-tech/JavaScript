@@ -1,0 +1,38 @@
+const fs=require('fs');
+
+const requestHandler = (req,res) =>{
+    if(req.url === "/"){
+        res.write('<html>');
+        res.write('<head><title>Enter Message</title></head>');
+        res.write('<body><form action="/message" method="POST"><input type="text" name="message"><button type="submit">Go</button> </form></body>');
+        res.write("</html>");
+        res.end();
+        return;
+    } 
+    if ( req.url === "/message" && req.method==="POST"){
+        const body=[];
+        req.on('data',(chunk)=>{
+            console.log(chunk);
+            body.push(chunk);
+        });
+        req.on('end',()=>{
+            const parsedBody= Buffer.concat(body).toString();
+            const message= parsedBody.split("=")[1];
+            console.log(parsedBody , message);
+            fs.writeFile('message.txt',message,(err)=>{
+                if(err){
+                    res.statusCode=500;
+                    res.end('Error Writing File');
+                    return;
+                }
+                res.statusCode=302;
+                res.setHeader("Location","/");
+                res.end();
+                return;
+            });
+        });
+        return;
+    }
+}
+
+module.exports=requestHandler;
